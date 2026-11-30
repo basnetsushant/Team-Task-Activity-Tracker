@@ -1,12 +1,9 @@
-
 import type { Request, Response } from "express";
 import { loginSchema, registerSchema } from "../validators/auth.validator.js";
 import { registerUser, signInUser } from "../services/auth.service.js";
 
-
 export const register = async (req: Request, res: Response) => {
   try {
-  
     const { success, error, data } = registerSchema.safeParse(req.body);
 
     if (!success) {
