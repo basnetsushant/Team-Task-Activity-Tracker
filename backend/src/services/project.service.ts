@@ -1,12 +1,17 @@
 import prisma from "../config/database.js";
 import type { ProjectInput } from "../validators/project.validator.js";
 
+type UpdateProjectInput = {
+  name?: string | undefined;
+  description?: string | undefined;
+};
+
 export const newProject = async (data: ProjectInput, userId: string) => {
   const { name, description } = data;
   const project = await prisma.project.create({
     data: {
-      name: name,
-      description: description,
+      name,
+      description: description ?? null,
       owner_id: userId,
     },
   });
@@ -38,4 +43,30 @@ export const getProjectById = async (id: string, userId: string) => {
   }
 
   return project;
+};
+
+export const editProject = async (
+  id: string,
+  data: UpdateProjectInput,
+  userId: string,
+) => {
+  const { name, description } = data;
+  await getProjectById(id, userId);
+  const updatedProject = await prisma.project.update({
+    where: { id },
+    data: {
+      ...(data.name !== undefined && { name: data.name }),
+      ...(data.description !== undefined && { description: data.description }),
+    },
+  });
+  return updatedProject;
+};
+
+export const removeProject = async (id: string, userId: string) => {
+  await getProjectById(id, userId);
+  await prisma.project.delete({
+    where: {
+      id,
+    },
+  });
 };
