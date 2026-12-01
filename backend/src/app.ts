@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/project.routes.js";
+import taskRouter from "./routes/task.routes.js";
 import profileRouter from "./routes/profile.routes.js";
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRouter);
 app.use("/api/projects", projectRouter);
+app.use("/api/projects/:projectId/tasks", taskRouter);
 app.use("/api/profile", profileRouter);
 
 app.get("/api/health", (req, res) => {

@@ -10,6 +10,7 @@ import {
 
 const router = Router();
 
+// projects
 router.post("/", authenticate, createProject);
 router.get("/", authenticate, getProjects);
 router.get("/:id", authenticate, getProject);
