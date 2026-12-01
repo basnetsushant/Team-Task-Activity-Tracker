@@ -8,8 +8,6 @@ import {
   updateTask,
 } from "../controllers/task.controller.js";
 
-// mergeParams: true is required so this router can access
-// :projectId from the parent route defined in app.ts
 const router = Router({ mergeParams: true });
 
 router.post("/", authenticate, createTask);

@@ -1,6 +1,16 @@
 import type { Request, Response } from "express";
-import { taskQuerySchema, taskSchema } from "../validators/task.validator.js";
-import { getAllTasks, newTask } from "../services/task.service.js";
+import {
+  taskQuerySchema,
+  taskSchema,
+  updateTaskSchema,
+} from "../validators/task.validator.js";
+import {
+  editTask,
+  getAllTasks,
+  getTaskById,
+  newTask,
+  removeTask,
+} from "../services/task.service.js";
 
 // Reusable error handler for task-specific errors
 const handleTaskError = (error: unknown, res: Response, context: string) => {
@@ -52,7 +62,11 @@ export const getTasks = async (req: Request, res: Response) => {
   try {
     const projectId = req.params["projectId"] as string;
 
-    const { success, data: query, error } = taskQuerySchema.safeParse(req.query);
+    const {
+      success,
+      data: query,
+      error,
+    } = taskQuerySchema.safeParse(req.query);
     if (!success) {
       return res.status(400).json({
         success: false,
@@ -72,6 +86,57 @@ export const getTasks = async (req: Request, res: Response) => {
     return handleTaskError(error, res, "Fetch tasks");
   }
 };
-export const getTask = async (req: Request, res: Response) => {};
-export const updateTask = async (req: Request, res: Response) => {};
-export const deleteTask = async (req: Request, res: Response) => {};
+export const getTask = async (req: Request, res: Response) => {
+  try {
+    const projectId = req.params["projectId"] as string;
+    const taskId = req.params["id"] as string;
+    const result = await getTaskById(projectId, taskId, req.user!.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Task fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    return handleTaskError(error, res, "Fetch task");
+  }
+};
+export const updateTask = async (req: Request, res: Response) => {
+  try {
+    const projectId = req.params["projectId"] as string;
+    const taskId = req.params["id"] as string;
+    const { success, data, error } = updateTaskSchema.safeParse(req.body);
+
+    if (!success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: error.flatten().fieldErrors,
+      });
+    }
+
+    const result = await editTask(projectId, taskId, data, req.user!.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Task updated successfully",
+      data: result,
+    });
+  } catch (error) {
+    return handleTaskError(error, res, "Update Task");
+  }
+};
+export const deleteTask = async (req: Request, res: Response) => {
+  try {
+    const projectId = req.params["projectId"] as string;
+    const taskId = req.params["id"] as string;
+
+    await removeTask(projectId, taskId, req.user!.userId);
+    return res.status(200).json({
+      success: true,
+      message: "Task deleted successfully",
+    });
+  } catch (error) {
+    return handleTaskError(error, res, "Delete Task");
+  }
+};
