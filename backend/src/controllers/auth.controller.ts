@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { loginSchema, registerSchema } from "../validators/auth.validator.js";
-import { registerUser, signInUser } from "../services/auth.service.js";
+import { logoutUser, registerUser, signInUser } from "../services/auth.service.js";
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -75,7 +75,27 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
-// to be implemented later
+// POST /api/auth/logout
+// Protected route — requires valid JWT
+// Blacklists the token in Redis so it can't be reused
 export const logout = async (req: Request, res: Response) => {
-  res.send("Logged out");
+  try {
+    // Extract token from Authorization header (same as middleware)
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (token) {
+      await logoutUser(token);
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (err) {
+    console.error("Logout error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
 };

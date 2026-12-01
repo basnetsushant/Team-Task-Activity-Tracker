@@ -5,6 +5,7 @@ import type {
   RegisterInput,
 } from "../validators/auth.validator.js";
 import Jwt from "jsonwebtoken";
+import redis from "../config/redis.js";
 
 export async function registerUser(data: RegisterInput) {
   const { name, email, password } = data;
@@ -67,4 +68,22 @@ export const signInUser = async (data: LoginInput) => {
   );
 
   return token;
+};
+
+export const logoutUser = async (token: string) => {
+  // Decode the token to get its expiry time
+  // jwt.decode does NOT verify — we just need the exp field
+  const decoded = Jwt.decode(token) as { exp?: number } | null;
+
+  if (decoded?.exp) {
+    // Calculate how many seconds remain until the token naturally expires
+    // We set the Redis TTL to match so the blacklist entry auto-cleans up
+    const ttl = decoded.exp - Math.floor(Date.now() / 1000);
+
+    if (ttl > 0) {
+      // Store the token in Redis under "blacklist:<token>"
+      // After TTL seconds Redis automatically removes this key
+      await redis.setex(`blacklist:${token}`, ttl, "1");
+    }
+  }
 };

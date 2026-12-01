@@ -9,5 +9,6 @@ export const fetchProfile = async (id: string) => {
       password_hash: true,
     },
   });
+  if (!profile) throw new Error("PROFILE_NOT_FOUND");
   return profile;
 };

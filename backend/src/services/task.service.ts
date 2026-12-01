@@ -1,4 +1,5 @@
 import prisma from "../config/database.js";
+import redis from "../config/redis.js";
 import type {
   TaskInput,
   TaskQuery,
@@ -27,7 +28,9 @@ export const newTask = async (
       project_id: projectId,
     },
   });
-
+  // Get all matching keys then delete them all
+  const keys = await redis.keys(`tasks:${projectId}:${userId}:*`);
+  if (keys.length > 0) await redis.del(...keys);
   return task;
 };
 
@@ -41,6 +44,14 @@ export const getAllTasks = async (
   if (project.owner_id !== userId) throw new Error("FORBIDDEN");
 
   const { status, priority, search, page, limit } = query;
+
+  // Check cache first
+  const cacheKey = `tasks:${projectId}:${userId}:${status ?? ""}:${priority ?? ""}:${search ?? ""}:${page}:${limit}`;
+
+  const cached = await redis.get(cacheKey);
+  if (cached) {
+    return JSON.parse(cached);
+  }
 
   const where = {
     project_id: projectId,
@@ -61,13 +72,17 @@ export const getAllTasks = async (
     prisma.task.count({ where }),
   ]);
 
-  return {
+  const result = {
     tasks,
     total,
     page,
     limit,
     totalPages: Math.ceil(total / limit),
   };
+
+  // Store in cache for 60 seconds
+  await redis.setex(cacheKey, 120, JSON.stringify(result));
+  return result;
 };
 
 export const getTaskById = async (
@@ -87,6 +102,7 @@ export const getTaskById = async (
 
   return task;
 };
+
 export const editTask = async (
   projectId: string,
   taskId: string,
@@ -117,6 +133,9 @@ export const editTask = async (
     },
   });
 
+  // Get all matching keys then delete them all
+  const keys = await redis.keys(`tasks:${projectId}:${userId}:*`);
+  if (keys.length > 0) await redis.del(...keys);
   return updatedTask;
 };
 
@@ -138,4 +157,8 @@ export const removeTask = async (
       id: taskId,
     },
   });
+
+  // Get all matching keys then delete them all
+  const keys = await redis.keys(`tasks:${projectId}:${userId}:*`);
+  if (keys.length > 0) await redis.del(...keys);
 };

@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import redis from "../config/redis.js";
 
 export interface JwtPayload {
   userId: string;
@@ -7,7 +8,7 @@ export interface JwtPayload {
   role: "ADMIN" | "MEMBER";
 }
 
-export const authenticate = (
+export const authenticate = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -33,11 +34,15 @@ export const authenticate = (
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET as string);
 
-    if (!decoded) {
-      return res.status(403).json({
-        message: "Invalid token",
+    // Check if this token has been blacklisted (user logged out)
+    const isBlacklisted = await redis.get(`blacklist:${token}`);
+    if (isBlacklisted) {
+      return res.status(401).json({
+        success: false,
+        message: "Token has been revoked. Please log in again.",
       });
     }
+
     req.user = decoded as JwtPayload;
     next();
   } catch (error) {
