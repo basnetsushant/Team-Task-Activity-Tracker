@@ -22,7 +22,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Button } from "../ui/button";
 
 const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -32,7 +31,7 @@ const items = [
 ];
 
 export default function AppSidebar() {
-  // const pathname = usePathname();
+  const pathname = usePathname();
 
   return (
     <Sidebar
@@ -58,21 +57,25 @@ export default function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="gap-2">
               {items.map((item) => {
-                // const isActive =
-                //   pathname === item.url ||
-                //   (item.url !== "/dashboard" &&
-                //     pathname.startsWith(`${item.url}/`));
+                const isActive =
+                  pathname === item.url ||
+                  (item.url !== "/dashboard" &&
+                    pathname.startsWith(`${item.url}/`));
 
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
-                      // isActive={isActive}
+                      isActive={isActive}
                       tooltip={item.title}
-                      className="h-11 rounded-lg px-3 transition-colors cursor-pointer"
+                      className={`h-11 rounded-lg px-3 transition-colors ${
+                        isActive
+                          ? "bg-green-600! text-white! hover:bg-green-600! hover:text-white!"
+                          : "hover:bg-green-100 dark:hover:bg-green-950"
+                      }`}
                     >
                       <Link
                         href={item.url}
-                        className="flex gap-3 items-center justify-between"
+                        className="flex items-center gap-3 w-full"
                       >
                         <item.icon className="size-6 shrink-0" />
                         <span className="font-semibold text-lg">
