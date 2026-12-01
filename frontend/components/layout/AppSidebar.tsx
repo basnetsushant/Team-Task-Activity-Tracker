@@ -1,0 +1,114 @@
+"use client";
+
+import {
+  CircleUserRound,
+  FolderKanban,
+  LayoutDashboard,
+  ListTodo,
+  LogOut,
+} from "lucide-react";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { Button } from "../ui/button";
+
+const items = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Projects", url: "/projects", icon: FolderKanban },
+  { title: "My Tasks", url: "/tasks", icon: ListTodo },
+  { title: "Profile", url: "/profile", icon: CircleUserRound },
+];
+
+export default function AppSidebar() {
+  // const pathname = usePathname();
+
+  return (
+    <Sidebar
+      collapsible="icon"
+      variant="sidebar"
+    >
+      {/* Header */}
+      <SidebarHeader className="px-4 py-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-green-600 text-xl font-bold text-primary-foreground">
+            T
+          </div>
+
+          <span className="text-xl font-bold tracking-tight group-data-[collapsible=icon]:hidden">
+            Task Tracker
+          </span>
+        </div>
+      </SidebarHeader>
+
+      {/* Navigation */}
+      <SidebarContent className="px-2">
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-2">
+              {items.map((item) => {
+                // const isActive =
+                //   pathname === item.url ||
+                //   (item.url !== "/dashboard" &&
+                //     pathname.startsWith(`${item.url}/`));
+
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      // isActive={isActive}
+                      tooltip={item.title}
+                      className="h-11 rounded-lg px-3 transition-colors cursor-pointer"
+                    >
+                      <Link
+                        href={item.url}
+                        className="flex gap-3 items-center justify-between"
+                      >
+                        <item.icon className="size-6 shrink-0" />
+                        <span className="font-semibold text-lg">
+                          {item.title}
+                        </span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      {/* Footer */}
+
+      <SidebarFooter className="border-t p-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Logout"
+              className="
+          h-11 rounded-lg
+          text-red-600
+          hover:bg-red-50 hover:text-red-700
+          dark:hover:bg-red-950
+          group-data-[collapsible=icon]:justify-center
+        "
+            >
+              <span className="font-semibold text-base">Logout</span>
+              <LogOut className="size-6 shrink-0" />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
