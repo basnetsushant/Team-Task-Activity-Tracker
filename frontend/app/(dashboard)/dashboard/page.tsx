@@ -27,7 +27,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-3">
           <Input placeholder="search projects..." />
-          <Button className="bg-green-600">
+          <Button className="bg-green-600 hover:bg-green-700">
             <Plus /> New Project
           </Button>
         </div>
