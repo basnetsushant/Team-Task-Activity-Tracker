@@ -74,3 +74,8 @@ export const login = async (req: Request, res: Response) => {
     });
   }
 };
+
+// to be implemented later
+export const logout = async (req: Request, res: Response) => {
+  res.send("Logged out");
+};

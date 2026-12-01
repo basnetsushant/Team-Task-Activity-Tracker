@@ -3,7 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/project.routes.js";
-import { authenticate } from "./middlewares/auth.middleware.js";
+import profileRouter from "./routes/profile.routes.js";
 
 const app = express();
 
@@ -19,21 +19,14 @@ app.use(
 
 app.use(express.json());
 
+app.use("/api/auth", authRouter);
+app.use("/api/projects", projectRouter);
+app.use("/api/profile", profileRouter);
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Server is running",
   });
 });
-
-app.use("/api/auth", authRouter);
-app.use("/api/projects", projectRouter);
-
-app.get("/api/auth/me", authenticate, (req, res) => {
-  res.status(200).json({
-    success: true,
-    user: req.user,
-  });
-});
-
 export default app;
