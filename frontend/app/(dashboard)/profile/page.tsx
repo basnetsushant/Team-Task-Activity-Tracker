@@ -7,8 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowRight, CalendarCheck } from "lucide-react";
-import Link from "next/link";
+import { CalendarCheck } from "lucide-react";
 import {
   Avatar,
   AvatarBadge,
@@ -19,16 +18,10 @@ import {
 } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import ProjectForm from "@/components/projects/ProjectForm";
 
 export default function ProfilePage() {
   return (
