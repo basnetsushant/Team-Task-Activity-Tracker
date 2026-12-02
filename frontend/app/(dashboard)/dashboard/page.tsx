@@ -2,17 +2,9 @@
 // Protected by middleware + dashboard layout
 
 import ProjectCard from "@/components/projects/ProjectCard";
+import ProjectForm from "@/components/projects/ProjectForm";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+
 import { Plus } from "lucide-react";
 
 export default function DashboardPage() {
@@ -26,10 +18,12 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Input placeholder="search projects..." />
-          <Button className="bg-green-600 hover:bg-green-700">
-            <Plus /> New Project
-          </Button>
+          {/* <Input placeholder="search projects..." /> */}
+          <ProjectForm>
+            <Button className="bg-green-600 hover:bg-green-700">
+              <Plus /> New Project
+            </Button>
+          </ProjectForm>
         </div>
       </div>
 

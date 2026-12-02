@@ -28,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import ProjectForm from "@/components/projects/ProjectForm";
 
 export default function ProfilePage() {
   return (
