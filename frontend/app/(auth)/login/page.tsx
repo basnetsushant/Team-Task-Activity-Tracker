@@ -1,8 +1,7 @@
 "use client";
 import LoginForm from "@/components/auth/LoginForm";
-import RegisterForm from "@/components/auth/RegisterForm";
 import { Card } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Link from "next/link";
 
 export default function LoginPage() {
   return (
@@ -27,21 +26,18 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Login / Register tabs */}
-          <Tabs
-            defaultValue="login"
-            className="w-full"
-          >
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
-            </TabsList>
+          <LoginForm />
 
-            <LoginForm />
-
-            {/* Register form */}
-            <RegisterForm />
-          </Tabs>
+          {/* Switch to register */}
+          <p className="text-sm text-center text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/register"
+              className="font-semibold text-green-600 hover:underline"
+            >
+              Register
+            </Link>
+          </p>
         </div>
       </Card>
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getToken } from "@/lib/auth";
@@ -30,7 +31,9 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full">
-        <AppSidebar />
+        <Suspense fallback={null}>
+          <AppSidebar />
+        </Suspense>
         <div className="flex flex-1 flex-col overflow-hidden">
           {/* Top bar with sidebar toggle for mobile */}
           <header className="h-5">

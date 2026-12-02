@@ -1,6 +1,8 @@
 // Project detail page — shows tasks for a specific project
 // :projectId comes from the URL
 
+export const instant = false;
+
 export default async function ProjectPage({
   params,
 }: {

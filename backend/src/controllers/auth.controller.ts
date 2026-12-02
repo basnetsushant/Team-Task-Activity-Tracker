@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import { loginSchema, registerSchema } from "../validators/auth.validator.js";
-import { logoutUser, registerUser, signInUser } from "../services/auth.service.js";
+import {
+  logoutUser,
+  registerUser,
+  signInUser,
+} from "../services/auth.service.js";
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -56,7 +60,7 @@ export const login = async (req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       message: "User Logged in successfully",
-      token: token,
+      data: { token },
     });
   } catch (err) {
     if (err instanceof Error && err.message === "Invalid_Credentials") {
