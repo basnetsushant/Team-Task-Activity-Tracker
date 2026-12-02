@@ -1,27 +1,10 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useForm } from "react-hook-form";
-
-interface LoginFormValues {
-  email: string;
-  password: string;
-}
+import LoginForm from "@/components/auth/LoginForm";
+import RegisterForm from "@/components/auth/RegisterForm";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function LoginPage() {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormValues>();
-
-  function onSubmit(data: LoginFormValues) {
-    console.log(data);
-  }
-
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
       <Card className="w-full max-w-md p-6">
@@ -54,106 +37,10 @@ export default function LoginPage() {
               <TabsTrigger value="register">Register</TabsTrigger>
             </TabsList>
 
-            {/* Login form */}
-            <TabsContent value="login">
-              <form onSubmit={handleSubmit(onSubmit)}>
-                <FieldGroup>
-                  <Field>
-                    <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                    <Input
-                      id="login-email"
-                      type="email"
-                      placeholder="sushant@example.com"
-                      {...register("email", { required: "Email is required" })}
-                    />
-                    {errors.email && (
-                      <p className="text-sm text-red-500">
-                        {errors.email.message}
-                      </p>
-                    )}
-                  </Field>
-
-                  <Field>
-                    <FieldLabel htmlFor="login-password">Password</FieldLabel>
-                    <Input
-                      id="login-password"
-                      type="password"
-                      placeholder="Enter your password"
-                      {...register("password", {
-                        required: "Password is required",
-                        minLength: {
-                          value: 8,
-                          message: "Password must be at least 8 characters",
-                        },
-                      })}
-                    />
-                    {errors.password && (
-                      <p className="text-sm text-red-500">
-                        {errors.password.message}
-                      </p>
-                    )}
-                  </Field>
-
-                  <Button
-                    type="submit"
-                    className="w-full bg-green-600 hover:bg-green-700"
-                  >
-                    Login
-                  </Button>
-                </FieldGroup>
-              </form>
-            </TabsContent>
+            <LoginForm />
 
             {/* Register form */}
-            <TabsContent value="register">
-              <form>
-                <FieldGroup>
-                  <Field>
-                    <FieldLabel htmlFor="register-name">Name</FieldLabel>
-                    <Input
-                      id="register-name"
-                      name="name"
-                      placeholder="Jordan Lee"
-                      autoComplete="name"
-                      required
-                    />
-                  </Field>
-
-                  <Field>
-                    <FieldLabel htmlFor="register-email">Email</FieldLabel>
-                    <Input
-                      id="register-email"
-                      name="email"
-                      type="email"
-                      placeholder="name@example.com"
-                      autoComplete="email"
-                      required
-                    />
-                  </Field>
-
-                  <Field>
-                    <FieldLabel htmlFor="register-password">
-                      Password
-                    </FieldLabel>
-                    <Input
-                      id="register-password"
-                      name="password"
-                      type="password"
-                      autoComplete="new-password"
-                      placeholder="Create a password"
-                      required
-                    />
-                  </Field>
-
-                  <Button
-                    type="submit"
-                    className="w-full bg-green-600 hover:bg-green-700"
-                  >
-                    Create Account
-                  </Button>
-                </FieldGroup>
-              </form>
-            </TabsContent>
+            <RegisterForm />
           </Tabs>
         </div>
       </Card>
