@@ -18,7 +18,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import {
+  ArrowRight,
+  EllipsisVertical,
+  Eye,
+  PenLine,
+  Trash,
+} from "lucide-react";
 import Link from "next/link";
 import { Progress, ProgressLabel, ProgressValue } from "../ui/progress";
 import { Badge } from "../ui/badge";
@@ -119,6 +135,12 @@ const tasks = [
   },
 ];
 
+// const menu = [
+//   { title: "View", url: "/dashboard", icon: Eye },
+//   { title: "Edit", url: "/projects", icon: PenLine },
+//   { title: "Delete", url: "/tasks", icon: Trash },
+// ];
+
 export default function ProjectCard() {
   return (
     <div className="space-y-6">
@@ -175,6 +197,34 @@ export default function ProjectCard() {
                   <CardDescription className="min-h-10">
                     {project.description}
                   </CardDescription>
+
+                  <CardAction>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Open actions"
+                        >
+                          <EllipsisVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                          <DropdownMenuItem>
+                            <Eye /> View
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <PenLine /> Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className={"text-red-600"}>
+                            <Trash /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </CardAction>
                 </CardHeader>
 
                 <CardContent>

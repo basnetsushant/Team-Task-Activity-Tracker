@@ -30,9 +30,7 @@ export default function ProjectForm({ children }: ProjectFormProps) {
     <Dialog>
       <form>
         <DialogTrigger render={children} />
-        {/* <DialogTrigger
-          render={<Button variant="outline">Open Dialog</Button>}
-        /> */}
+
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Create a new project</DialogTitle>

@@ -90,7 +90,7 @@ export default function ProfilePage() {
                   variant="outline"
                   className={"border-green-500 text-green-600 p-3"}
                 >
-                  {"Apr, 24, 2026"}
+                  {"Apr 24, 2026"}
                 </Badge>
               </div>
             </div>

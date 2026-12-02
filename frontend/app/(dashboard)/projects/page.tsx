@@ -17,6 +17,16 @@ import {
   ProgressValue,
 } from "@/components/ui/progress";
 import { Plus } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import { EllipsisVertical, Eye, PenLine, Trash } from "lucide-react";
 
 export default function ProjectsPage() {
   const projects = [
@@ -203,7 +213,8 @@ export default function ProjectsPage() {
           </ProjectForm>
         </div>
       </div>
-      <Card className="mt-5">
+
+      <Card className="mt-5" >
         <CardContent className="mb-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {projects.map((project) => (
@@ -217,6 +228,33 @@ export default function ProjectsPage() {
                   <CardDescription className="min-h-10">
                     {project.description}
                   </CardDescription>
+                  <CardAction>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Open actions"
+                        >
+                          <EllipsisVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                          <DropdownMenuItem>
+                            <Eye /> View
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <PenLine /> Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className={"text-red-600"}>
+                            <Trash /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </CardAction>
                 </CardHeader>
 
                 <CardContent>
