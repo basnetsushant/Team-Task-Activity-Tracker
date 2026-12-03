@@ -19,6 +19,9 @@ export interface Project {
   owner_id: string;
   created_at: string;
   updated_at: string;
+  _count?: {
+    tasks: number;
+  };
 }
 
 export interface Task {
@@ -32,6 +35,8 @@ export interface Task {
   assignee_id: string | null;
   created_at: string;
   updated_at: string;
+  // Included in the all-tasks endpoint (GET /api/tasks)
+  project?: { id: string; name: string };
 }
 
 export interface PaginatedTasks {

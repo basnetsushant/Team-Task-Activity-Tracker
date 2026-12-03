@@ -1,6 +1,8 @@
 // Project detail page — shows tasks for a specific project
 // :projectId comes from the URL
 
+import TaskList from "@/components/tasks/TaskList";
+
 export const instant = false;
 
 export default async function ProjectPage({
@@ -12,9 +14,7 @@ export default async function ProjectPage({
 
   return (
     <div>
-      {/* TaskList component goes here */}
-      <h1 className="text-2xl font-bold">Tasks</h1>
-      <p className="text-sm text-muted-foreground">Project: {projectId}</p>
+      <TaskList projectId={projectId} />
     </div>
   );
 }

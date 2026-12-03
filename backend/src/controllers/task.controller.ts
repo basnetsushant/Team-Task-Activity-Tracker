@@ -7,6 +7,7 @@ import {
 import {
   editTask,
   getAllTasks,
+  getAllUserTasks,
   getTaskById,
   newTask,
   removeTask,
@@ -138,5 +139,31 @@ export const deleteTask = async (req: Request, res: Response) => {
     });
   } catch (error) {
     return handleTaskError(error, res, "Delete Task");
+  }
+};
+
+// GET /api/tasks — all tasks across the user's projects
+export const getUserTasks = async (req: Request, res: Response) => {
+  try {
+    const { success, data: query, error } = taskQuerySchema.safeParse(
+      req.query,
+    );
+    if (!success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid query parameters",
+        errors: error.flatten().fieldErrors,
+      });
+    }
+
+    const result = await getAllUserTasks(req.user!.userId, query);
+
+    return res.status(200).json({
+      success: true,
+      message: "Tasks fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    return handleTaskError(error, res, "Fetch user tasks");
   }
 };

@@ -20,11 +20,15 @@ export const newProject = async (data: ProjectInput, userId: string) => {
 };
 
 export const getAllProjects = async (userId: string) => {
-  const projects = await prisma.project.findMany({
-    where: {
-      owner_id: userId,
+const projects = await prisma.project.findMany({
+  where: { owner_id: userId },
+  include: {
+    _count: {
+      select: { tasks: true },   
     },
-  });
+  },
+});
+
   return projects;
 };
 

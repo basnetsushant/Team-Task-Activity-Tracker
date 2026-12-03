@@ -2,6 +2,16 @@ import axios from "axios";
 import { getToken } from "./auth";
 import { ApiResponse, User, Project, Task, PaginatedTasks } from "@/types";
 
+// Task write payload — sent to create/update endpoints
+export interface TaskPayload {
+  title: string;
+  description?: string;
+  status?: "TODO" | "IN_PROGRESS" | "DONE";
+  priority?: "LOW" | "MEDIUM" | "HIGH";
+  due_date?: string; // ISO datetime string
+  assignee_id?: string;
+}
+
 // 1. Create axios instance with base URL
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api",
@@ -44,10 +54,21 @@ export const projectsApi = {
     api.put<ApiResponse<Project>>(`/projects/${id}`, body),
 
   delete: (id: string) => api.delete<ApiResponse<null>>(`/projects/${id}`),
+
+  get: (id: string) => api.get<ApiResponse<Project>>(`/projects/${id}`),
 };
 
 //  Tasks API ──
 export const tasksApi = {
+  // All tasks across the user's projects (dashboard + My Tasks page)
+  listAll: (params?: {
+    status?: string;
+    priority?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) => api.get<ApiResponse<PaginatedTasks>>("/tasks", { params }),
+
   list: (
     projectId: string,
     params?: {
@@ -62,10 +83,10 @@ export const tasksApi = {
       params,
     }),
 
-  create: (projectId: string, body: Partial<Task>) =>
+  create: (projectId: string, body: TaskPayload) =>
     api.post<ApiResponse<Task>>(`/projects/${projectId}/tasks`, body),
 
-  update: (projectId: string, taskId: string, body: Partial<Task>) =>
+  update: (projectId: string, taskId: string, body: Partial<TaskPayload>) =>
     api.put<ApiResponse<Task>>(`/projects/${projectId}/tasks/${taskId}`, body),
 
   delete: (projectId: string, taskId: string) =>

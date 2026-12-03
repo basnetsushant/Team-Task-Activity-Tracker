@@ -33,115 +33,51 @@ import {
   EllipsisVertical,
   Eye,
   PenLine,
+  Plus,
   Trash,
 } from "lucide-react";
 import Link from "next/link";
-import { Progress, ProgressLabel, ProgressValue } from "../ui/progress";
 import { Badge } from "../ui/badge";
+import { Project, Task } from "@/types";
+import ProjectForm from "./ProjectForm";
+import { formatDate } from "@/lib/utils";
 
-// Summary data
-const summary = [
-  {
-    title: "Total Projects",
-    value: 4,
-    description: "Projects you're working on",
-  },
-  {
-    title: "Total Tasks",
-    value: 8,
-    description: "Tasks across all projects",
-  },
-  {
-    title: "Completed",
-    value: 5,
-    description: "Tasks successfully completed",
-  },
-  {
-    title: "Pending",
-    value: 3,
-    description: "Tasks waiting for completion",
-  },
-];
+export default function ProjectCard({
+  projects,
+  tasks,
+  totalTasks,
+  completed,
+  pending,
+}: {
+  projects: Project[];
+  tasks: Task[];
+  totalTasks: number;
+  completed: number;
+  pending: number;
+}) {
+  const summary = [
+    {
+      title: "Total Projects",
+      value: projects.length,
+      description: "Projects you're working on",
+    },
+    {
+      title: "Total Tasks",
+      value: totalTasks,
+      description: "Tasks across all projects",
+    },
+    {
+      title: "Completed",
+      value: completed,
+      description: "Tasks successfully completed",
+    },
+    {
+      title: "Pending",
+      value: pending,
+      description: "Tasks waiting for completion",
+    },
+  ];
 
-// Project dummy data
-const projects = [
-  {
-    id: 1,
-    title: "Website Redesign",
-    description: "Improve the company website design and user experience.",
-    progress: 75,
-    tasks: 8,
-    status: "In Progress",
-  },
-  {
-    id: 2,
-    title: "Mobile App Development",
-    description: "Build a mobile application for Android and iOS.",
-    progress: 45,
-    tasks: 12,
-    status: "In Progress",
-  },
-  {
-    id: 3,
-    title: "Marketing Campaign",
-    description: "Plan and launch the upcoming digital marketing campaign.",
-    progress: 100,
-    tasks: 6,
-    status: "Completed",
-  },
-];
-
-// Task dummy data
-const tasks = [
-  {
-    id: 1,
-    title: "Design Landing Page",
-    project: "Website Redesign",
-    priority: "High",
-    status: "In Progress",
-    dueDate: "Dec 03, 2026",
-  },
-  {
-    id: 2,
-    title: "Create Login API",
-    project: "Mobile App Development",
-    priority: "High",
-    status: "Pending",
-    dueDate: "Dec 05, 2026",
-  },
-  {
-    id: 3,
-    title: "Prepare Social Media Posts",
-    project: "Marketing Campaign",
-    priority: "Medium",
-    status: "Completed",
-    dueDate: "Nov 28, 2026",
-  },
-  {
-    id: 4,
-    title: "Implement Charts",
-    project: "Dashboard Analytics",
-    priority: "Medium",
-    status: "In Progress",
-    dueDate: "Dec 08, 2026",
-  },
-  {
-    id: 5,
-    title: "Fix Mobile Navigation",
-    project: "Website Redesign",
-    priority: "Low",
-    status: "Pending",
-    dueDate: "Dec 10, 2026",
-  },
-];
-
-// const menu = [
-//   { title: "View", url: "/dashboard", icon: Eye },
-//   { title: "Edit", url: "/projects", icon: PenLine },
-//   { title: "Delete", url: "/tasks", icon: Trash },
-// ];
-
-export default function ProjectCard() {
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
@@ -185,77 +121,70 @@ export default function ProjectCard() {
         </CardHeader>
 
         <CardContent className="mb-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {projects.map((project) => (
-              <Card
-                key={project.id}
-                className="transition-shadow duration-200 hover:shadow-sm"
-              >
-                <CardHeader>
-                  <CardTitle className="text-lg">{project.title}</CardTitle>
+          {projects && projects.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {projects.map((project) => (
+                <Card
+                  key={project.id}
+                  className="transition-shadow duration-200 hover:shadow-sm"
+                >
+                  <CardHeader>
+                    <Link href={`/projects/${project.id}`}>
+                      <CardTitle className="text-lg">{project.name}</CardTitle>
+                    </Link>
+                    <CardDescription className="min-h-10">
+                      {project.description}
+                    </CardDescription>
 
-                  <CardDescription className="min-h-10">
-                    {project.description}
-                  </CardDescription>
+                    <CardAction>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Open actions"
+                          >
+                            <EllipsisVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuGroup>
+                            <Link href={`/projects/${project.id}`}>
+                              <DropdownMenuItem>
+                                <Eye /> View
+                              </DropdownMenuItem>
+                            </Link>
+                            <DropdownMenuItem>
+                              <PenLine /> Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-red-600">
+                              <Trash /> Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </CardAction>
+                  </CardHeader>
 
-                  <CardAction>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label="Open actions"
-                        >
-                          <EllipsisVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem>
-                            <Eye /> View
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <PenLine /> Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem className={"text-red-600"}>
-                            <Trash /> Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </CardAction>
-                </CardHeader>
-
-                <CardContent>
-                  <Progress
-                    value={project.progress}
-                    className="w-full"
-                  >
-                    <ProgressLabel>Project progress</ProgressLabel>
-                    <ProgressValue />
-                  </Progress>
-                </CardContent>
-
-                <CardFooter className="flex justify-between border-t pt-4">
-                  <span className="text-sm text-muted-foreground">
-                    {project.tasks} Tasks
-                  </span>
-
-                  <Badge
-                    variant="outline"
-                    className={
-                      project.status === "Completed"
-                        ? "border-green-500 text-green-600"
-                        : "border-blue-500 text-blue-600"
-                    }
-                  >
-                    {project.status}
-                  </Badge>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
+                  <CardFooter className="flex justify-between border-t pt-4">
+                    <span className="text-sm text-muted-foreground">
+                      {project._count?.tasks ?? 0} Tasks
+                    </span>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              No projects found.
+              <ProjectForm>
+                <Button className="bg-green-600 hover:bg-green-700 mt-2">
+                  <Plus /> New Project
+                </Button>
+              </ProjectForm>
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -302,16 +231,16 @@ export default function ProjectCard() {
                     </TableCell>
 
                     <TableCell className="font-medium">
-                      {task.project}
+                      {task.project?.name}
                     </TableCell>
 
                     <TableCell>
                       <Badge
                         variant="outline"
                         className={
-                          task.priority === "High"
+                          task.priority === "HIGH"
                             ? "border-red-500 text-red-600"
-                            : task.priority === "Medium"
+                            : task.priority === "MEDIUM"
                               ? "border-yellow-500 text-yellow-600"
                               : "border-green-500 text-green-600"
                         }
@@ -324,9 +253,9 @@ export default function ProjectCard() {
                       <Badge
                         variant="outline"
                         className={
-                          task.status === "Completed"
+                          task.status === "DONE"
                             ? "border-green-500 text-green-600"
-                            : task.status === "In Progress"
+                            : task.status === "IN_PROGRESS"
                               ? "border-blue-500 text-blue-600"
                               : "border-yellow-500 text-yellow-600"
                         }
@@ -336,7 +265,7 @@ export default function ProjectCard() {
                     </TableCell>
 
                     <TableCell className="text-right whitespace-nowrap">
-                      {task.dueDate}
+                      {formatDate(task.due_date)}
                     </TableCell>
                   </TableRow>
                 ))}
