@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardAction,
@@ -29,6 +31,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+import {
   ArrowRight,
   EllipsisVertical,
   Eye,
@@ -41,6 +54,8 @@ import { Badge } from "../ui/badge";
 import { Project, Task } from "@/types";
 import ProjectForm from "./ProjectForm";
 import { formatDate } from "@/lib/utils";
+import { useState } from "react";
+import { projectsApi } from "@/lib/api";
 
 export default function ProjectCard({
   projects,
@@ -48,13 +63,32 @@ export default function ProjectCard({
   totalTasks,
   completed,
   pending,
+  onRefresh,
 }: {
   projects: Project[];
   tasks: Task[];
   totalTasks: number;
   completed: number;
   pending: number;
+  onRefresh: () => void;
 }) {
+  const [editing, setEditing] = useState<Project | null>(null);
+  const [deleting, setDeleting] = useState<Project | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (!deleting) return;
+    setIsDeleting(true);
+    try {
+      await projectsApi.delete(deleting.id);
+      onRefresh();
+    } catch (err: any) {
+      console.error("Failed to delete project:", err);
+    } finally {
+      setIsDeleting(false);
+      setDeleting(null);
+    }
+  }
   const summary = [
     {
       title: "Total Projects",
@@ -147,18 +181,25 @@ export default function ProjectCard({
                             <EllipsisVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent>
+                        <DropdownMenuContent align="end">
                           <DropdownMenuGroup>
-                            <Link href={`/projects/${project.id}`}>
-                              <DropdownMenuItem>
-                                <Eye /> View
-                              </DropdownMenuItem>
-                            </Link>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                (window.location.href = `/projects/${project.id}`)
+                              }
+                            >
+                              <Eye /> View
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => setEditing(project)}
+                            >
                               <PenLine /> Edit
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-red-600">
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => setDeleting(project)}
+                            >
                               <Trash /> Delete
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
@@ -178,7 +219,7 @@ export default function ProjectCard({
           ) : (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No projects found.
-              <ProjectForm>
+              <ProjectForm onSuccess={onRefresh}>
                 <Button className="bg-green-600 hover:bg-green-700 mt-2">
                   <Plus /> New Project
                 </Button>
@@ -199,7 +240,7 @@ export default function ProjectCard({
 
           <CardAction>
             <Link
-              href="/tasks"
+              href="/assigned-tasks"
               className="flex items-center gap-2 text-sm font-medium text-green-600 hover:text-green-700"
             >
               View all
@@ -274,6 +315,45 @@ export default function ProjectCard({
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit dialog */}
+      {editing && (
+        <ProjectForm
+          project={editing}
+          open={!!editing}
+          onOpenChange={(o) => !o && setEditing(null)}
+          onSuccess={() => {
+            setEditing(null);
+            onRefresh();
+          }}
+        />
+      )}
+
+      {/* Delete confirmation */}
+      <AlertDialog
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              &ldquo;{deleting?.name}&rdquo; and all its tasks will be
+              permanently deleted. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+              onClick={handleDelete}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

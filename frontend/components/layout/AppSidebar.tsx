@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { removeToken } from "@/lib/auth";
+import { useState } from "react";
 
 import {
   Sidebar,
@@ -22,16 +24,35 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Projects", url: "/projects", icon: FolderKanban },
-  { title: "My Tasks", url: "/tasks", icon: ListTodo },
+  { title: "Assigned to Me", url: "/assigned-tasks", icon: ListTodo },
   { title: "Profile", url: "/profile", icon: CircleUserRound },
 ];
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    removeToken();
+    router.push("/login");
+  };
 
   return (
     <Sidebar
@@ -39,16 +60,19 @@ export default function AppSidebar() {
       variant="sidebar"
     >
       {/* Header */}
-      <SidebarHeader className="px-4 py-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-green-600 text-xl font-bold text-primary-foreground">
-            T
-          </div>
 
-          <span className="text-xl font-bold tracking-tight group-data-[collapsible=icon]:hidden">
-            Task Tracker
-          </span>
-        </div>
+      <SidebarHeader className="px-4 py-6">
+        <Link href={"/dashboard"}>
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-green-600 text-xl font-bold text-primary-foreground">
+              T
+            </div>
+
+            <span className="text-xl font-bold tracking-tight group-data-[collapsible=icon]:hidden">
+              Task Tracker
+            </span>
+          </div>
+        </Link>
       </SidebarHeader>
 
       {/* Navigation */}
@@ -97,6 +121,7 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
+              onClick={() => setShowLogoutConfirm(true)}
               tooltip="Logout"
               className="
           h-11 rounded-lg
@@ -104,6 +129,7 @@ export default function AppSidebar() {
           hover:bg-red-50 hover:text-red-700
           dark:hover:bg-red-950
           group-data-[collapsible=icon]:justify-center
+          cursor-pointer
         "
             >
               <span className="font-semibold text-base">Logout</span>
@@ -112,6 +138,35 @@ export default function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+
+      {/* Logout Confirmation Dialog */}
+      <div>
+        <AlertDialog
+          open={showLogoutConfirm}
+          onOpenChange={setShowLogoutConfirm}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Logout</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to logout? You will need to sign in again.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isLoggingOut}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                {isLoggingOut ? "Logging out..." : "Logout"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </Sidebar>
   );
 }

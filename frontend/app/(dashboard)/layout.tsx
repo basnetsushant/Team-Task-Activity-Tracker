@@ -17,16 +17,17 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
 
-  // useEffect(() => {
-  //   if (!getToken()) {
-  //     router.replace("/login");
-  //   }
-  // }, [router]);
+  // Check if user has a valid token on mount
+  useEffect(() => {
+    if (!getToken()) {
+      router.replace("/login");
+    }
+  }, [router]);
 
-  // // Don't render anything while redirecting
-  // if (typeof window !== "undefined" && !getToken()) {
-  //   return null;
-  // }
+  // Don't render anything while checking auth
+  if (typeof window !== "undefined" && !getToken()) {
+    return null;
+  }
 
   return (
     <SidebarProvider>

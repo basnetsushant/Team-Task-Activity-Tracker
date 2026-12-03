@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getToken } from "./auth";
+import { getToken, removeToken } from "./auth";
 import { ApiResponse, User, Project, Task, PaginatedTasks } from "@/types";
 
 // Task write payload — sent to create/update endpoints
@@ -26,6 +26,22 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// 3. Response interceptor — handle 401 (Unauthorized) errors globally
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // If 401 Unauthorized, user's session is invalid (account deleted, token expired, etc.)
+    if (error.response?.status === 401) {
+      removeToken();
+      // Redirect to unauthorized page
+      // if (typeof window !== "undefined") {
+      //   window.location.href = "/unauthorized";
+      // }
+    }
+    return Promise.reject(error);
+  },
+);
+
 //  Auth API
 export const authApi = {
   login: function (body: { email: string; password: string }) {
@@ -41,6 +57,12 @@ export const authApi = {
 //  Profile API
 export const profileApi = {
   get: () => api.get<ApiResponse<User>>("/profile"),
+
+  update: (body: { name?: string; email?: string }) =>
+    api.patch<ApiResponse<User>>("/profile", body),
+
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    api.post<ApiResponse<null>>("/profile/change-password", body),
 };
 
 //  Projects API
@@ -68,6 +90,15 @@ export const tasksApi = {
     page?: number;
     limit?: number;
   }) => api.get<ApiResponse<PaginatedTasks>>("/tasks", { params }),
+
+  // All tasks assigned to the current user
+  listAssigned: (params?: {
+    status?: string;
+    priority?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) => api.get<ApiResponse<PaginatedTasks>>("/tasks/assigned", { params }),
 
   list: (
     projectId: string,

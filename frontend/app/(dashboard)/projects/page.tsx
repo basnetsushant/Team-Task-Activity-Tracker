@@ -34,6 +34,7 @@ import { useEffect, useState } from "react";
 import { projectsApi } from "@/lib/api";
 import { Project } from "@/types";
 import Link from "next/link";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -44,6 +45,7 @@ export default function ProjectsPage() {
   const [deleting, setDeleting] = useState<Project | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isAuthed, setIsAuthed] = useState(true);
 
   const filtered = projects.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()),
@@ -54,7 +56,11 @@ export default function ProjectsPage() {
     try {
       const response = await projectsApi.list();
       setProjects(response.data.data);
+      setIsAuthed(true);
     } catch (err: any) {
+      if (err.response?.status === 401) {
+        setIsAuthed(false);
+      }
       setError(err.response?.data?.message ?? "Failed to load projects");
     } finally {
       setLoading(false);
@@ -90,26 +96,46 @@ export default function ProjectsPage() {
             Manage your projects and track progress.
           </p>
         </div>
-        <div className="flex gap-3">
-          <Input
-            placeholder="Search projects..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <ProjectForm onSuccess={refresh}>
-            <Button className="bg-green-600 hover:bg-green-700">
-              <Plus /> New Project
-            </Button>
-          </ProjectForm>
-        </div>
+        {!error && isAuthed && (
+          <div className="flex gap-3">
+            <Input
+              placeholder="Search projects..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <ProjectForm onSuccess={refresh}>
+              <Button className="bg-green-600 hover:bg-green-700">
+                <Plus /> New Project
+              </Button>
+            </ProjectForm>
+          </div>
+        )}
       </div>
 
-      {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+      {error && (
+        <div className="mt-2 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
+          <div className="flex gap-3">
+            <div className="text-red-600 dark:text-red-400">⚠️</div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-red-900 dark:text-red-100">
+                Failed to Load Projects
+              </h3>
+              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                {error}
+              </p>
+              <p className="text-xs text-red-600 dark:text-red-400 mt-2">
+                Try refreshing the page or contact support if the problem persists.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {loading ? (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Loading...
-        </p>
+        <div className="flex flex-col items-center justify-center text-center py-20">
+          <Spinner className="w-6 h-6 mb-4" />
+          <p className="text-muted-foreground">Loading projects...</p>
+        </div>
       ) : (
         <Card className="mt-5">
           <CardContent className="mb-5">
@@ -148,7 +174,11 @@ export default function ProjectsPage() {
                             }
                           />
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => window.location.href = `/projects/${project.id}`}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                (window.location.href = `/projects/${project.id}`)
+                              }
+                            >
                               <Eye /> View
                             </DropdownMenuItem>
                             <DropdownMenuItem
@@ -179,7 +209,9 @@ export default function ProjectsPage() {
             ) : (
               <div className="py-8 text-center text-sm text-muted-foreground">
                 <p>
-                  {search ? "No projects match your search." : "No projects yet."}
+                  {search
+                    ? "No projects match your search."
+                    : "No projects yet."}
                 </p>
                 {!search && (
                   <div className="mt-3">

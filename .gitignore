@@ -40,3 +40,8 @@ temp/
 
 # Generated Prisma Client
 backend/src/generated/prisma/
+
+docker-compose.yml
+
+SETUP_GUIDE.md
+README.md

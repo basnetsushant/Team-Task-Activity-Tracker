@@ -9,6 +9,11 @@ export const taskFormSchema = z.object({
   status: z.enum(["TODO", "IN_PROGRESS", "DONE"]),
   priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
   due_date: z.string().optional(),
+  assignee_id: z
+    .string()
+    .email("Please enter a valid email or leave empty")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type TaskFormValues = z.infer<typeof taskFormSchema>;

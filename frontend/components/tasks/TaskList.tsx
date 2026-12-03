@@ -50,6 +50,7 @@ import { formatDate } from "@/lib/utils";
 import { Button } from "../ui/button";
 import TaskForm from "./TaskForm";
 import { Input } from "../ui/input";
+import { Spinner } from "../ui/spinner";
 
 const selectClass =
   "h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ";
@@ -138,6 +139,26 @@ export default function TaskList({ projectId }: { projectId: string }) {
 
   return (
     <div>
+      {/* Error alert */}
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950 mb-6">
+          <div className="flex gap-3">
+            <div className="text-red-600 dark:text-red-400 flex-shrink-0">⚠️</div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-red-900 dark:text-red-100">
+                Failed to Load Project
+              </h3>
+              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                {error}
+              </p>
+              <p className="text-xs text-red-600 dark:text-red-400 mt-2">
+                Try refreshing the page or contact support if the problem persists.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
@@ -148,14 +169,16 @@ export default function TaskList({ projectId }: { projectId: string }) {
             {project?.description ?? "Tasks for this project."}
           </p>
         </div>
-        <TaskForm
-          projectId={projectId}
-          onSuccess={() => setRefreshKey((k) => k + 1)}
-        >
-          <Button className="bg-green-600 hover:bg-green-700">
-            <Plus /> New Task
-          </Button>
-        </TaskForm>
+        {!error && project && (
+          <TaskForm
+            projectId={projectId}
+            onSuccess={() => setRefreshKey((k) => k + 1)}
+          >
+            <Button className="bg-green-600 hover:bg-green-700">
+              <Plus /> New Task
+            </Button>
+          </TaskForm>
+        )}
       </div>
 
       {/* Filters */}
@@ -202,9 +225,10 @@ export default function TaskList({ projectId }: { projectId: string }) {
 
       {/* Task table */}
       {loading ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          Loading tasks...
-        </p>
+        <div className="flex flex-col items-center justify-center text-center py-20">
+          <Spinner className="w-6 h-6 mb-4" />
+          <p className="text-sm text-muted-foreground">Loading tasks...</p>
+        </div>
       ) : tasks.length > 0 ? (
         <div className="overflow-x-auto rounded-lg border mt-4">
           <Table>

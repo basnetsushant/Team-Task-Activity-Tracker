@@ -8,6 +8,7 @@ import {
   editTask,
   getAllTasks,
   getAllUserTasks,
+  getAssignedTasks,
   getTaskById,
   newTask,
   removeTask,
@@ -142,7 +143,7 @@ export const deleteTask = async (req: Request, res: Response) => {
   }
 };
 
-// GET /api/tasks — all tasks across the user's projects
+// GET /api/tasks - all tasks across the user's projects
 export const getUserTasks = async (req: Request, res: Response) => {
   try {
     const { success, data: query, error } = taskQuerySchema.safeParse(
@@ -165,5 +166,31 @@ export const getUserTasks = async (req: Request, res: Response) => {
     });
   } catch (error) {
     return handleTaskError(error, res, "Fetch user tasks");
+  }
+};
+
+// GET /api/tasks/assigned — all tasks assigned to the current user
+export const getAssignedTasksHandler = async (req: Request, res: Response) => {
+  try {
+    const { success, data: query, error } = taskQuerySchema.safeParse(
+      req.query,
+    );
+    if (!success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid query parameters",
+        errors: error.flatten().fieldErrors,
+      });
+    }
+
+    const result = await getAssignedTasks(req.user!.userId, query);
+
+    return res.status(200).json({
+      success: true,
+      message: "Assigned tasks fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    return handleTaskError(error, res, "Fetch assigned tasks");
   }
 };

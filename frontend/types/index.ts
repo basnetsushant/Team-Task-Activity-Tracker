@@ -35,8 +35,9 @@ export interface Task {
   assignee_id: string | null;
   created_at: string;
   updated_at: string;
-  // Included in the all-tasks endpoint (GET /api/tasks)
+  // Included in various endpoints
   project?: { id: string; name: string };
+  assignee?: { id: string; name: string; email: string };
 }
 
 export interface PaginatedTasks {

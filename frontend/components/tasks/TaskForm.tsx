@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogClose,
@@ -38,6 +38,7 @@ export default function TaskForm({
   onSuccess?: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [users, setUsers] = useState<{ id: string; name: string; email: string }[]>([]);
 
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = open !== undefined;
@@ -47,12 +48,16 @@ export default function TaskForm({
     else setInternalOpen(value);
   };
 
+  // Get assignee email if task has an assignee
+  const assigneeEmail = task?.assignee?.email ?? "";
+
   const defaults = (t?: Task) => ({
     title: t?.title ?? "",
     description: t?.description ?? "",
     status: t?.status ?? "TODO",
     priority: t?.priority ?? "MEDIUM",
     due_date: t?.due_date ? t.due_date.slice(0, 10) : "",
+    assignee_id: assigneeEmail, // Show email, not UUID
   });
 
   const {
@@ -76,6 +81,7 @@ export default function TaskForm({
         ...(data.due_date
           ? { due_date: new Date(data.due_date).toISOString() }
           : {}),
+        ...(data.assignee_id ? { assignee_id: data.assignee_id } : {}),
       };
 
       if (task) {
@@ -177,6 +183,22 @@ export default function TaskForm({
                 />
               </Field>
             </div>
+
+            <Field>
+              <FieldLabel htmlFor="task-assignee">Assign To (optional)</FieldLabel>
+              <Input
+                id="task-assignee"
+                type="email"
+                placeholder="user@example.com"
+                {...register("assignee_id")}
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Enter the email of the user to assign this task
+              </p>
+              {errors.assignee_id && (
+                <p className="text-sm text-red-500">{errors.assignee_id.message}</p>
+              )}
+            </Field>
           </FieldGroup>
           {error && <p className="text-sm text-red-500">{error}</p>}
 
