@@ -12,7 +12,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { removeToken } from "@/lib/auth";
 import { useState } from "react";
-
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +22,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   AlertDialog,
@@ -43,6 +44,7 @@ const items = [
 ];
 
 export default function AppSidebar() {
+  const { isMobile } = useSidebar();
   const pathname = usePathname();
   const router = useRouter();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -56,7 +58,7 @@ export default function AppSidebar() {
 
   return (
     <Sidebar
-      collapsible="icon"
+      collapsible={isMobile ? "icon" : "none"}
       variant="sidebar"
     >
       {/* Header */}

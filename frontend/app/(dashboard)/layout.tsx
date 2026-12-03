@@ -37,10 +37,12 @@ export default function DashboardLayout({
         </Suspense>
         <div className="flex flex-1 flex-col overflow-hidden">
           {/* Top bar with sidebar toggle for mobile */}
-          <header className="h-5">
-            {/* <SidebarTrigger className="cursor-pointer" /> */}
+          <header className="sticky top-0 z-40 flex h-16 items-center border-b bg-background px-4 md:px-6">
+            <SidebarTrigger className="md:hidden" />{" "}
           </header>
-          <main className="flex-1 overflow-y-auto p-6">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 lg:pb-6">
+            {children}
+          </main>
         </div>
       </div>
     </SidebarProvider>
