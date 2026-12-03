@@ -10,16 +10,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -50,23 +40,19 @@ import {
   Trash,
 } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "../ui/badge";
-import { Project, Task } from "@/types";
+import { Project } from "@/types";
 import ProjectForm from "./ProjectForm";
-import { formatDate } from "@/lib/utils";
 import { useState } from "react";
 import { projectsApi } from "@/lib/api";
 
 export default function ProjectCard({
   projects,
-  tasks,
   totalTasks,
   completed,
   pending,
   onRefresh,
 }: {
   projects: Project[];
-  tasks: Task[];
   totalTasks: number;
   completed: number;
   pending: number;
@@ -226,93 +212,6 @@ export default function ProjectCard({
               </ProjectForm>
             </p>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Tasks Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold">Recent Tasks</CardTitle>
-
-          <CardDescription>
-            Keep track of your latest tasks and deadlines.
-          </CardDescription>
-
-          <CardAction>
-            <Link
-              href="/assigned-tasks"
-              className="flex items-center gap-2 text-sm font-medium text-green-600 hover:text-green-700"
-            >
-              View all
-              <ArrowRight className="size-4" />
-            </Link>
-          </CardAction>
-        </CardHeader>
-
-        <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableCaption>A list of your recent tasks.</TableCaption>
-
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Task</TableHead>
-                  <TableHead>Project</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Due Date</TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {tasks.map((task) => (
-                  <TableRow key={task.id}>
-                    <TableCell className="font-semibold">
-                      {task.title}
-                    </TableCell>
-
-                    <TableCell className="font-medium">
-                      {task.project?.name}
-                    </TableCell>
-
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={
-                          task.priority === "HIGH"
-                            ? "border-red-500 text-red-600"
-                            : task.priority === "MEDIUM"
-                              ? "border-yellow-500 text-yellow-600"
-                              : "border-green-500 text-green-600"
-                        }
-                      >
-                        {task.priority}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={
-                          task.status === "DONE"
-                            ? "border-green-500 text-green-600"
-                            : task.status === "IN_PROGRESS"
-                              ? "border-blue-500 text-blue-600"
-                              : "border-yellow-500 text-yellow-600"
-                        }
-                      >
-                        {task.status}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell className="text-right whitespace-nowrap">
-                      {formatDate(task.due_date)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
         </CardContent>
       </Card>
 

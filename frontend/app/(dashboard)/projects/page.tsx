@@ -1,40 +1,16 @@
 "use client";
 import ProjectForm from "@/components/projects/ProjectForm";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Plus } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { EllipsisVertical, Eye, PenLine, Trash } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { projectsApi } from "@/lib/api";
 import { Project } from "@/types";
-import Link from "next/link";
 import { Spinner } from "@/components/ui/spinner";
+import { ErrorAlert } from "@/components/common/ErrorAlert";
+import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
+import { ProjectGridItem } from "@/components/projects/ProjectGridItem";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -71,24 +47,24 @@ export default function ProjectsPage() {
     fetchProjects();
   }, [refreshKey]);
 
-  async function handleDelete() {
+  const handleDelete = async () => {
     if (!deleting) return;
     setIsDeleting(true);
     try {
       await projectsApi.delete(deleting.id);
+      setRefreshKey((k) => k + 1);
     } catch (err: any) {
       setError(err.response?.data?.message ?? "Failed to delete project");
     } finally {
       setIsDeleting(false);
       setDeleting(null);
     }
-    setRefreshKey((k) => k + 1);
-  }
+  };
 
   const refresh = () => setRefreshKey((k) => k + 1);
 
   return (
-    <div>
+    <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold">My Projects</h1>
@@ -98,11 +74,15 @@ export default function ProjectsPage() {
         </div>
         {!error && isAuthed && (
           <div className="flex gap-3">
-            <Input
-              placeholder="Search projects..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+              <Input
+                placeholder="Search projects..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-56 pl-8"
+              />
+            </div>
             <ProjectForm onSuccess={refresh}>
               <Button className="bg-green-600 hover:bg-green-700">
                 <Plus /> New Project
@@ -113,22 +93,10 @@ export default function ProjectsPage() {
       </div>
 
       {error && (
-        <div className="mt-2 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
-          <div className="flex gap-3">
-            <div className="text-red-600 dark:text-red-400">⚠️</div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-red-900 dark:text-red-100">
-                Failed to Load Projects
-              </h3>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-                {error}
-              </p>
-              <p className="text-xs text-red-600 dark:text-red-400 mt-2">
-                Try refreshing the page or contact support if the problem persists.
-              </p>
-            </div>
-          </div>
-        </div>
+        <ErrorAlert
+          title="Failed to Load Projects"
+          message={error}
+        />
       )}
 
       {loading ? (
@@ -137,73 +105,17 @@ export default function ProjectsPage() {
           <p className="text-muted-foreground">Loading projects...</p>
         </div>
       ) : (
-        <Card className="mt-5">
-          <CardContent className="mb-5">
+        <Card>
+          <CardContent className="pt-6">
             {filtered.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {filtered.map((project) => (
-                  <Card
+                  <ProjectGridItem
                     key={project.id}
-                    className="transition-shadow duration-200 hover:shadow-sm"
-                  >
-                    <CardHeader>
-                      <CardTitle className="text-lg">
-                        <Link
-                          href={`/projects/${project.id}`}
-                          className="hover:text-green-700 hover:underline"
-                        >
-                          {project.name}
-                        </Link>
-                      </CardTitle>
-
-                      <CardDescription className="min-h-10">
-                        {project.description}
-                      </CardDescription>
-
-                      <CardAction>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Project actions"
-                              >
-                                <EllipsisVertical className="h-4 w-4" />
-                              </Button>
-                            }
-                          />
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() =>
-                                (window.location.href = `/projects/${project.id}`)
-                              }
-                            >
-                              <Eye /> View
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setEditing(project)}
-                            >
-                              <PenLine /> Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onClick={() => setDeleting(project)}
-                            >
-                              <Trash /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </CardAction>
-                    </CardHeader>
-
-                    <CardFooter className="flex justify-between border-t pt-4">
-                      <span className="text-sm text-muted-foreground">
-                        {project._count?.tasks ?? 0} Tasks
-                      </span>
-                    </CardFooter>
-                  </Card>
+                    project={project}
+                    onEdit={setEditing}
+                    onDelete={setDeleting}
+                  />
                 ))}
               </div>
             ) : (
@@ -228,7 +140,6 @@ export default function ProjectsPage() {
         </Card>
       )}
 
-      {/* Edit dialog */}
       {editing && (
         <ProjectForm
           project={editing}
@@ -241,31 +152,14 @@ export default function ProjectsPage() {
         />
       )}
 
-      {/* Delete confirmation */}
-      <AlertDialog
+      <ConfirmDeleteDialog
+        itemName={deleting?.name || ""}
+        description={`"${deleting?.name}" and all its tasks will be permanently deleted. This cannot be undone.`}
         open={!!deleting}
-        onOpenChange={(o) => !o && setDeleting(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this project?</AlertDialogTitle>
-            <AlertDialogDescription>
-              &ldquo;{deleting?.name}&rdquo; and all its tasks will be
-              permanently deleted. This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={isDeleting}
-              className="bg-red-600 hover:bg-red-700"
-              onClick={handleDelete}
-            >
-              {isDeleting ? "Deleting..." : "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        isLoading={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleting(null)}
+      />
     </div>
   );
 }

@@ -49,7 +49,6 @@ export const newTask = async (
   // Get all matching keys then delete them all
   const keys = await redis.keys(`tasks:${projectId}:${userId}:*`);
   if (keys.length > 0) await redis.del(...keys);
-  await invalidateAllTasksCache(userId);
   return task;
 };
 
@@ -198,7 +197,6 @@ export const editTask = async (
   // Invalidate cache for both project owner and all affected assignees
   const keys = await redis.keys(`tasks:${projectId}:${project.owner_id}:*`);
   if (keys.length > 0) await redis.del(...keys);
-  await invalidateAllTasksCache(project.owner_id);
 
   // Invalidate cache for previous assignee
   if (task.assignee_id) {
@@ -234,62 +232,6 @@ export const removeTask = async (
 
   // Get all matching keys then delete them all
   const keys = await redis.keys(`tasks:${projectId}:${userId}:*`);
-  if (keys.length > 0) await redis.del(...keys);
-  await invalidateAllTasksCache(userId);
-};
-
-// All tasks across every project owned by the user
-// Used by the dashboard + My Tasks page
-export const getAllUserTasks = async (userId: string, query: TaskQuery) => {
-  const { status, priority, search, page, limit } = query;
-
-  // Cache-aside, same pattern as getAllTasks but namespaced under "all"
-  const cacheKey = `tasks:all:${userId}:${status ?? ""}:${priority ?? ""}:${search ?? ""}:${page}:${limit}`;
-
-  const cached = await redis.get(cacheKey);
-  if (cached) {
-    return JSON.parse(cached);
-  }
-
-  // Filter: task's project must belong to the logged-in user
-  const where = {
-    project: { owner_id: userId },
-    ...(status && { status }),
-    ...(priority && { priority }),
-    ...(search && {
-      title: { contains: search, mode: "insensitive" as const },
-    }),
-  };
-
-  const [tasks, total] = await Promise.all([
-    prisma.task.findMany({
-      where,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { created_at: "desc" },
-      include: {
-        project: { select: { id: true, name: true } },
-      },
-    }),
-    prisma.task.count({ where }),
-  ]);
-
-  const result = {
-    tasks,
-    total,
-    page,
-    limit,
-    totalPages: Math.ceil(total / limit),
-  };
-
-  await redis.setex(cacheKey, 120, JSON.stringify(result));
-  return result;
-};
-
-// Invalidate the "all tasks" cache for a user
-// Called from newTask / editTask / removeTask
-export const invalidateAllTasksCache = async (userId: string) => {
-  const keys = await redis.keys(`tasks:all:${userId}:*`);
   if (keys.length > 0) await redis.del(...keys);
 };
 

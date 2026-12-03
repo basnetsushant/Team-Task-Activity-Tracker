@@ -1,6 +1,3 @@
-// Project detail page — shows tasks for a specific project
-// :projectId comes from the URL
-
 import TaskList from "@/components/tasks/TaskList";
 
 export const instant = false;

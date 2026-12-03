@@ -1,5 +1,3 @@
-// Dashboard page — shows list of user's projects + assigned tasks
-// Protected by middleware + dashboard layout
 "use client";
 import ProjectCard from "@/components/projects/ProjectCard";
 import ProjectForm from "@/components/projects/ProjectForm";
@@ -8,27 +6,20 @@ import { projectsApi, tasksApi } from "@/lib/api";
 import { Project, Task } from "@/types";
 import { ArrowRight, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
+import { ErrorAlert } from "@/components/common/ErrorAlert";
+import { StatusBadge } from "@/components/common/StatusBadge";
+import { PriorityBadge } from "@/components/common/PriorityBadge";
 
 export default function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
   const [assignedTasks, setAssignedTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [totalTasks, setTotalTasks] = useState(0);
   const [pending, setPending] = useState(0);
-  const [completed, setCompleted] = useState(0);
   const [totalAssigned, setTotalAssigned] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAuthed, setIsAuthed] = useState(true);
@@ -37,35 +28,22 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
-        // Fetch owned projects & tasks
         const projectsRes = await projectsApi.list();
-        const ownedTasksRes = await tasksApi.listAll({ limit: 5, page: 1 });
-        const doneTasksRes = await tasksApi.listAll({
-          status: "DONE",
-          limit: 1,
-          page: 1,
-        });
-
-        // Fetch assigned tasks
-        const assignedTasksRes = await tasksApi.listAssigned({
-          limit: 5,
-          page: 1,
-        });
-
-        const ownedTotal = ownedTasksRes.data.data.total;
-        const ownedDone = doneTasksRes.data.data.total;
+        const assignedTasksRes = await tasksApi.listAssigned({ limit: 5, page: 1 });
 
         setProjects(projectsRes.data.data);
-        setTasks(ownedTasksRes.data.data.tasks);
         setAssignedTasks(assignedTasksRes.data.data.tasks);
-        setTotalTasks(ownedTotal);
         setTotalAssigned(assignedTasksRes.data.data.total);
-        setCompleted(ownedDone);
-        setPending(ownedTotal - ownedDone);
+
+        let totalOwnedTasks = 0;
+        projectsRes.data.data.forEach((project: Project) => {
+          totalOwnedTasks += project._count?.tasks ?? 0;
+        });
+
+        setTotalTasks(totalOwnedTasks);
+        setPending(totalOwnedTasks);
       } catch (err: any) {
-        if (err.response?.status === 401) {
-          setIsAuthed(false);
-        }
+        if (err.response?.status === 401) setIsAuthed(false);
         setError(err.response?.data?.message ?? "Failed to load dashboard");
       } finally {
         setLoading(false);
@@ -95,25 +73,7 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
-          <div className="flex gap-3">
-            <div className="text-red-600 dark:text-red-400">⚠️</div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-red-900 dark:text-red-100">
-                Failed to Load Dashboard
-              </h3>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-                {error}
-              </p>
-              <p className="text-xs text-red-600 dark:text-red-400 mt-2">
-                Try refreshing the page or contact support if the problem
-                persists.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      {error && <ErrorAlert title="Failed to Load Dashboard" message={error} />}
 
       {loading ? (
         <div className="flex flex-col items-center justify-center text-center py-20">
@@ -122,15 +82,13 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="space-y-8">
-          {/* Owned Projects Section */}
           {projects.length > 0 ? (
             <div>
               <h2 className="text-xl font-bold mb-4">My Projects</h2>
               <ProjectCard
                 projects={projects}
-                tasks={tasks}
                 totalTasks={totalTasks}
-                completed={completed}
+                completed={0}
                 pending={pending}
                 onRefresh={refresh}
               />
@@ -140,8 +98,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <CardTitle>No Projects Yet</CardTitle>
                 <CardDescription>
-                  You haven't created any projects. Start by creating your first
-                  project.
+                  You haven't created any projects. Start by creating your first project.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -154,7 +111,6 @@ export default function DashboardPage() {
             </Card>
           )}
 
-          {/* Assigned Tasks Section */}
           {totalAssigned > 0 && (
             <div>
               <h2 className="text-xl font-bold mb-4">Tasks Assigned to Me</h2>
@@ -163,8 +119,7 @@ export default function DashboardPage() {
                   <div>
                     <CardTitle>Recent Assignments</CardTitle>
                     <CardDescription>
-                      {totalAssigned} task{totalAssigned === 1 ? "" : "s"}{" "}
-                      assigned to you
+                      {totalAssigned} task{totalAssigned === 1 ? "" : "s"} assigned to you
                     </CardDescription>
                   </div>
 
@@ -192,30 +147,8 @@ export default function DashboardPage() {
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge
-                            variant="outline"
-                            className={
-                              task.priority === "HIGH"
-                                ? "border-red-500 text-red-600"
-                                : task.priority === "MEDIUM"
-                                  ? "border-yellow-500 text-yellow-600"
-                                  : "border-green-500 text-green-600"
-                            }
-                          >
-                            {task.priority}
-                          </Badge>
-                          <Badge
-                            variant="outline"
-                            className={
-                              task.status === "DONE"
-                                ? "border-green-500 text-green-600"
-                                : task.status === "IN_PROGRESS"
-                                  ? "border-blue-500 text-blue-600"
-                                  : "border-yellow-500 text-yellow-600"
-                            }
-                          >
-                            {task.status}
-                          </Badge>
+                          <PriorityBadge priority={task.priority as "LOW" | "MEDIUM" | "HIGH"} />
+                          <StatusBadge status={task.status as "TODO" | "IN_PROGRESS" | "DONE"} />
                         </div>
                       </div>
                     ))}

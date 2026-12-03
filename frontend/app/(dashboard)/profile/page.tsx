@@ -13,7 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+
+import { CalendarCheck } from "lucide-react";
+import { User } from "@/types";
+import { profileApi } from "@/lib/api";
+import { removeToken } from "@/lib/auth";
+import { formatDate } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,12 +30,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { CalendarCheck, LogOut } from "lucide-react";
-import { User } from "@/types";
-import { profileApi } from "@/lib/api";
-import { removeToken } from "@/lib/auth";
-import { formatDate } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -226,6 +226,47 @@ export default function ProfilePage() {
             className="bg-green-600 hover:bg-green-700"
           >
             {isSaving ? "Saving..." : "Save Changes"}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to logout? You will need to login again to access your account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLoggingOut}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isLoggingOut}
+              className="bg-red-600 hover:bg-red-700"
+              onClick={handleLogout}
+            >
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Logout Button Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Session</CardTitle>
+          <CardDescription>Manage your session.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            variant="outline"
+            onClick={() => setShowLogoutConfirm(true)}
+            className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+          >
+            Logout
           </Button>
         </CardContent>
       </Card>

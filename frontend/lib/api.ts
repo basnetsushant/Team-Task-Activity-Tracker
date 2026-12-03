@@ -82,15 +82,6 @@ export const projectsApi = {
 
 //  Tasks API ──
 export const tasksApi = {
-  // All tasks across the user's projects (dashboard + My Tasks page)
-  listAll: (params?: {
-    status?: string;
-    priority?: string;
-    search?: string;
-    page?: number;
-    limit?: number;
-  }) => api.get<ApiResponse<PaginatedTasks>>("/tasks", { params }),
-
   // All tasks assigned to the current user
   listAssigned: (params?: {
     status?: string;
