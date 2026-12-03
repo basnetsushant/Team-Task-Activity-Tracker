@@ -23,7 +23,7 @@ export const PRIORITY_OPTIONS = [
 ] as const;
 
 export const SELECT_CLASS =
-  "h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm";
+  "h-9 rounded-md border border-input bg-background px-3 py-1 text-sm";
 
 export const LIMIT = 10;
 export const DEFAULT_PAGE_SIZE = 10;

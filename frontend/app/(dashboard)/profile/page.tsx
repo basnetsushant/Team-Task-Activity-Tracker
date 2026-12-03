@@ -30,6 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -74,11 +75,13 @@ export default function ProfilePage() {
     setIsSaving(true);
     setError(null);
     setSuccessMessage(null);
+
     try {
       const response = await profileApi.update({ name, email });
       setUser(response.data.data);
-      setSuccessMessage("Profile updated successfully");
-      setTimeout(() => setSuccessMessage(null), 3000);
+      toast.success("Profile updated successfully.", {
+        position: "top-center",
+      });
     } catch (err: any) {
       setError(err.response?.data?.message ?? "Failed to update profile");
     } finally {
@@ -90,6 +93,9 @@ export default function ProfilePage() {
     setIsLoggingOut(true);
     try {
       removeToken();
+      toast.success("Logged out successfully.", {
+        position: "top-center",
+      });
       router.push("/login");
     } catch (err) {
       // Logout on client even if request fails
@@ -231,12 +237,16 @@ export default function ProfilePage() {
       </Card>
 
       {/* Logout Confirmation Dialog */}
-      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+      <AlertDialog
+        open={showLogoutConfirm}
+        onOpenChange={setShowLogoutConfirm}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to logout? You will need to login again to access your account.
+              Are you sure you want to logout? You will need to login again to
+              access your account.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

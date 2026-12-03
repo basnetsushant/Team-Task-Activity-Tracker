@@ -18,6 +18,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
 import { Task } from "@/types";
 import { tasksApi, type TaskPayload } from "@/lib/api";
+import { toast } from "sonner";
 
 const selectClass =
   "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs";
@@ -38,7 +39,9 @@ export default function TaskForm({
   onSuccess?: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [users, setUsers] = useState<{ id: string; name: string; email: string }[]>([]);
+  const [users, setUsers] = useState<
+    { id: string; name: string; email: string }[]
+  >([]);
 
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = open !== undefined;
@@ -57,7 +60,7 @@ export default function TaskForm({
     status: t?.status ?? "TODO",
     priority: t?.priority ?? "MEDIUM",
     due_date: t?.due_date ? t.due_date.slice(0, 10) : "",
-    assignee_id: assigneeEmail, // Show email, not UUID
+    assignee_id: assigneeEmail,
   });
 
   const {
@@ -86,8 +89,14 @@ export default function TaskForm({
 
       if (task) {
         await tasksApi.update(projectId, task.id, payload);
+        toast.success("Task updated successfully.", {
+          position: "top-center",
+        });
       } else {
         await tasksApi.create(projectId, payload);
+        toast.success("Task created successfully.", {
+          position: "top-center",
+        });
       }
 
       reset();
@@ -185,7 +194,9 @@ export default function TaskForm({
             </div>
 
             <Field>
-              <FieldLabel htmlFor="task-assignee">Assign To (optional)</FieldLabel>
+              <FieldLabel htmlFor="task-assignee">
+                Assign To (optional)
+              </FieldLabel>
               <Input
                 id="task-assignee"
                 type="email"
@@ -196,7 +207,9 @@ export default function TaskForm({
                 Enter the email of the user to assign this task
               </p>
               {errors.assignee_id && (
-                <p className="text-sm text-red-500">{errors.assignee_id.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.assignee_id.message}
+                </p>
               )}
             </Field>
           </FieldGroup>

@@ -29,7 +29,13 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { PriorityBadge } from "@/components/common/PriorityBadge";
 import { ErrorAlert } from "@/components/common/ErrorAlert";
 import { useDebounce } from "@/hooks/useDebounce";
-import { LIMIT, SELECT_CLASS, STATUS_OPTIONS, PRIORITY_OPTIONS } from "@/lib/constants";
+import {
+  LIMIT,
+  SELECT_CLASS,
+  STATUS_OPTIONS,
+  PRIORITY_OPTIONS,
+} from "@/lib/constants";
+import { toast } from "sonner";
 
 export default function AssignedTasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -43,7 +49,9 @@ export default function AssignedTasksPage() {
   const [error, setError] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [newStatus, setNewStatus] = useState<"TODO" | "IN_PROGRESS" | "DONE">("TODO");
+  const [newStatus, setNewStatus] = useState<"TODO" | "IN_PROGRESS" | "DONE">(
+    "TODO",
+  );
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
 
@@ -96,9 +104,12 @@ export default function AssignedTasksPage() {
       await tasksApi.update(editingTask.project_id, editingTask.id, {
         status: newStatus,
       });
+      toast.success("Task status updated successfully.", {
+        position: "top-center",
+      });
       setEditModalOpen(false);
       setEditingTask(null);
-      
+
       setLoading(true);
       const res = await tasksApi.listAssigned({
         status: status || undefined,
@@ -146,7 +157,10 @@ export default function AssignedTasksPage() {
         >
           <option value="">All statuses</option>
           {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option
+              key={opt.value}
+              value={opt.value}
+            >
               {opt.label}
             </option>
           ))}
@@ -160,7 +174,10 @@ export default function AssignedTasksPage() {
         >
           <option value="">All priorities</option>
           {PRIORITY_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option
+              key={opt.value}
+              value={opt.value}
+            >
               {opt.label}
             </option>
           ))}
@@ -216,11 +233,15 @@ export default function AssignedTasksPage() {
                   </TableCell>
 
                   <TableCell>
-                    <PriorityBadge priority={task.priority as "LOW" | "MEDIUM" | "HIGH"} />
+                    <PriorityBadge
+                      priority={task.priority as "LOW" | "MEDIUM" | "HIGH"}
+                    />
                   </TableCell>
 
                   <TableCell>
-                    <StatusBadge status={task.status as "TODO" | "IN_PROGRESS" | "DONE"} />
+                    <StatusBadge
+                      status={task.status as "TODO" | "IN_PROGRESS" | "DONE"}
+                    />
                   </TableCell>
 
                   <TableCell className="whitespace-nowrap text-sm">
@@ -309,7 +330,10 @@ export default function AssignedTasksPage() {
                       }
                     >
                       {STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
+                        <option
+                          key={opt.value}
+                          value={opt.value}
+                        >
                           {opt.label}
                         </option>
                       ))}

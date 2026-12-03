@@ -1,9 +1,5 @@
 "use client";
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   Dialog,
   DialogClose,
@@ -18,16 +14,20 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import { ReactElement, useState } from "react";
-import { projectFormSchema, ProjectFormValues } from "@/lib/validations/project";
+import {
+  projectFormSchema,
+  ProjectFormValues,
+} from "@/lib/validations/project";
 import { projectsApi } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Project } from "@/types";
+import { toast } from "sonner";
 
 interface ProjectFormProps {
-  project?: Project;           // present = edit mode
-  children?: ReactElement;     // trigger button (create mode)
-  open?: boolean;              // controlled open (edit mode)
+  project?: Project; // present = edit mode
+  children?: ReactElement; // trigger button (create mode)
+  open?: boolean; // controlled open (edit mode)
   onOpenChange?: (open: boolean) => void;
   onSuccess?: () => void;
 }
@@ -72,10 +72,16 @@ export default function ProjectForm({
           name: data.name,
           description: data.description || undefined,
         });
+        toast.success("Project updated successfully.", {
+          position: "top-center",
+        });
       } else {
         await projectsApi.create({
           name: data.name,
           description: data.description || undefined,
+        });
+        toast.success("Project Created successfully.", {
+          position: "top-center",
         });
       }
       reset();
@@ -147,8 +153,12 @@ export default function ProjectForm({
               className="bg-green-600 hover:bg-green-700"
             >
               {isSubmitting
-                ? project ? "Saving..." : "Creating..."
-                : project ? "Save Changes" : "Create Project"}
+                ? project
+                  ? "Saving..."
+                  : "Creating..."
+                : project
+                  ? "Save Changes"
+                  : "Create Project"}
             </Button>
           </DialogFooter>
         </form>

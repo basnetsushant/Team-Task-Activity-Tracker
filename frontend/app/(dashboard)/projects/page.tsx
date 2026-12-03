@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/common/ErrorAlert";
 import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { ProjectGridItem } from "@/components/projects/ProjectGridItem";
+import { toast } from "sonner";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -52,6 +53,9 @@ export default function ProjectsPage() {
     setIsDeleting(true);
     try {
       await projectsApi.delete(deleting.id);
+      toast.success("Project deleted successfully.", {
+        position: "top-center",
+      });
       setRefreshKey((k) => k + 1);
     } catch (err: any) {
       setError(err.response?.data?.message ?? "Failed to delete project");
@@ -108,7 +112,7 @@ export default function ProjectsPage() {
         <Card>
           <CardContent className="pt-6">
             {filtered.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 mb-5">
                 {filtered.map((project) => (
                   <ProjectGridItem
                     key={project.id}
