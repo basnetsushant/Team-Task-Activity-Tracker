@@ -22,6 +22,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+import {
   Table,
   TableBody,
   TableCell,
@@ -51,6 +64,11 @@ export default function TaskList({ projectId }: { projectId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [deleting, setDeleting] = useState<Task | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const fetchProject = async () => {
@@ -77,7 +95,10 @@ export default function TaskList({ projectId }: { projectId: string }) {
           limit: 10,
         });
 
-        setTasks(response.data.data.tasks);
+        const data = response.data.data;
+        setTasks(data.tasks);
+        setTotal(data.total);
+        setTotalPages(data.totalPages);
       } catch (error: any) {
         setError(error.response?.data?.message ?? "Failed to load tasks");
       } finally {
@@ -85,7 +106,7 @@ export default function TaskList({ projectId }: { projectId: string }) {
       }
     };
     fetchTasks();
-  }, [projectId, page, status, priority, debouncedSearch]);
+  }, [projectId, page, status, priority, debouncedSearch, refreshKey]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -97,6 +118,22 @@ export default function TaskList({ projectId }: { projectId: string }) {
   useEffect(() => {
     setPage(1);
   }, [status, priority, debouncedSearch]);
+
+  const hasFilters = status !== "" || priority !== "" || debouncedSearch !== "";
+
+  async function handleDelete() {
+    if (!deleting) return;
+    setIsDeleting(true);
+    try {
+      await tasksApi.delete(projectId, deleting.id);
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? "Failed to delete task");
+    } finally {
+      setDeleting(null);
+      setIsDeleting(false);
+    }
+    setRefreshKey((k) => k + 1);
+  }
 
   return (
     <div>
@@ -110,7 +147,7 @@ export default function TaskList({ projectId }: { projectId: string }) {
             {project?.description ?? "Tasks for this project."}
           </p>
         </div>
-        <TaskForm>
+        <TaskForm projectId={projectId}>
           <Button className="bg-green-600 hover:bg-green-700">
             <Plus /> New Task
           </Button>
@@ -118,7 +155,7 @@ export default function TaskList({ projectId }: { projectId: string }) {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 mt-6">
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
@@ -139,7 +176,6 @@ export default function TaskList({ projectId }: { projectId: string }) {
           <option value="IN_PROGRESS">In Progress</option>
           <option value="DONE">Done</option>
         </select>
-
         <select
           aria-label="Filter by priority"
           className={selectClass}
@@ -151,6 +187,13 @@ export default function TaskList({ projectId }: { projectId: string }) {
           <option value="MEDIUM">Medium</option>
           <option value="HIGH">High</option>
         </select>
+        {total === 0 ? (
+          ""
+        ) : (
+          <span className="text-sm text-muted-foreground">
+            {total} task{total === 1 ? "" : "s"}
+          </span>
+        )}
       </div>
 
       {/* Task table */}
@@ -159,7 +202,7 @@ export default function TaskList({ projectId }: { projectId: string }) {
           Loading tasks...
         </p>
       ) : tasks.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border mt-10">
+        <div className="overflow-x-auto rounded-lg border mt-4">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted">
@@ -173,54 +216,101 @@ export default function TaskList({ projectId }: { projectId: string }) {
             </TableHeader>
 
             <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="text-center"
-                  >
-                    Loading tasks...
-                  </TableCell>
-                </TableRow>
-              ) : error ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="text-center text-red-500"
-                  >
-                    {error}
-                  </TableCell>
-                </TableRow>
-              ) : tasks.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="text-center"
-                  >
-                    No tasks found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                tasks.map((task) => (
-                  <Dialog key={task.id}>
-                    <TableRow>
-                      <DialogTrigger
-                        render={
-                          <TableCell className="cursor-pointer">
-                            <p className="font-semibold">{task.title}</p>
-                          </TableCell>
-                        }
-                      />
+              {tasks.map((task) => (
+                <Dialog key={task.id}>
+                  <TableRow>
+                    <DialogTrigger
+                      render={
+                        <TableCell className="cursor-pointer">
+                          <p className="font-semibold">{task.title}</p>
+                        </TableCell>
+                      }
+                    />
 
-                      <DialogTrigger
-                        render={
-                          <TableCell className="cursor-pointer">
-                            <p className="text-sm">{task.description}</p>
-                          </TableCell>
-                        }
-                      />
+                    <DialogTrigger
+                      render={
+                        <TableCell className="cursor-pointer">
+                          <p className="text-sm">{task.description}</p>
+                        </TableCell>
+                      }
+                    />
 
-                      <TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className={
+                          task.priority === "HIGH"
+                            ? "border-red-500 text-red-600"
+                            : task.priority === "MEDIUM"
+                              ? "border-yellow-500 text-yellow-600"
+                              : "border-green-500 text-green-600"
+                        }
+                      >
+                        {task.priority}
+                      </Badge>
+                    </TableCell>
+
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className={
+                          task.status === "DONE"
+                            ? "border-green-500 text-green-600"
+                            : task.status === "IN_PROGRESS"
+                              ? "border-blue-500 text-blue-600"
+                              : "border-yellow-500 text-yellow-600"
+                        }
+                      >
+                        {task.status}
+                      </Badge>
+                    </TableCell>
+
+                    <TableCell className="whitespace-nowrap text-sm">
+                      {formatDate(task.due_date)}
+                    </TableCell>
+
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label="Task actions"
+                            >
+                              <EllipsisVertical className="h-4 w-4" />
+                            </Button>
+                          }
+                        />
+
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem>
+                            <PenLine /> Edit
+                          </DropdownMenuItem>
+
+                          <DropdownMenuSeparator />
+
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setDeleting(task)}
+                          >
+                            <Trash /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>{task.title}</DialogTitle>
+
+                      <DialogDescription>{task.description}</DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-x-4 flex justify-between items-center">
+                      <div>
+                        <p className="text-sm font-medium">Priority</p>
                         <Badge
                           variant="outline"
                           className={
@@ -233,9 +323,10 @@ export default function TaskList({ projectId }: { projectId: string }) {
                         >
                           {task.priority}
                         </Badge>
-                      </TableCell>
+                      </div>
 
-                      <TableCell>
+                      <div>
+                        <p className="text-sm font-medium">Status</p>
                         <Badge
                           variant="outline"
                           className={
@@ -248,100 +339,76 @@ export default function TaskList({ projectId }: { projectId: string }) {
                         >
                           {task.status}
                         </Badge>
-                      </TableCell>
-
-                      <TableCell className="whitespace-nowrap text-sm">
-                        {formatDate(task.due_date)}
-                      </TableCell>
-
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Task actions"
-                              >
-                                <EllipsisVertical className="h-4 w-4" />
-                              </Button>
-                            }
-                          />
-
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                              <PenLine /> Edit
-                            </DropdownMenuItem>
-
-                            <DropdownMenuSeparator />
-
-                            <DropdownMenuItem variant="destructive">
-                              <Trash /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>{task.title}</DialogTitle>
-
-                        <DialogDescription>
-                          {task.description}
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <div className="space-x-4 flex justify-between items-center">
-                        <div>
-                          <p className="text-sm font-medium">Priority</p>
-                          <Badge
-                            variant="outline"
-                            className={
-                              task.priority === "HIGH"
-                                ? "border-red-500 text-red-600"
-                                : task.priority === "MEDIUM"
-                                  ? "border-yellow-500 text-yellow-600"
-                                  : "border-green-500 text-green-600"
-                            }
-                          >
-                            {task.priority}
-                          </Badge>
-                        </div>
-
-                        <div>
-                          <p className="text-sm font-medium">Status</p>
-                          <Badge
-                            variant="outline"
-                            className={
-                              task.status === "DONE"
-                                ? "border-green-500 text-green-600"
-                                : task.status === "IN_PROGRESS"
-                                  ? "border-blue-500 text-blue-600"
-                                  : "border-yellow-500 text-yellow-600"
-                            }
-                          >
-                            {task.status}
-                          </Badge>
-                        </div>
-
-                        <div>
-                          <p className="text-sm font-medium">Due Date</p>
-                          <p className="text-sm text-muted-foreground">
-                            {formatDate(task.due_date)}
-                          </p>
-                        </div>
                       </div>
-                    </DialogContent>
-                  </Dialog>
-                ))
-              )}
+
+                      <div>
+                        <p className="text-sm font-medium">Due Date</p>
+                        <p className="text-sm text-muted-foreground">
+                          {formatDate(task.due_date)}
+                        </p>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              ))}
             </TableBody>
           </Table>
         </div>
       ) : (
-        <p className="py-8 text-center text-sm text-muted-foreground">yoo</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {hasFilters
+            ? "No tasks match your filters."
+            : "No tasks yet. Create the first one!"}
+        </p>
       )}
+      {totalPages > 0 && (
+        <div className="mt-4 flex items-center justify-between m-5">
+          <span className="text-sm text-muted-foreground">
+            Page {page} of {totalPages}
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+      <AlertDialog
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this task?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{deleting?.title}" will be permanently removed from this project.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+              onClick={handleDelete}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

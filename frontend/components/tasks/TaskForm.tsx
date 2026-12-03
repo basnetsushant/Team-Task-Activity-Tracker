@@ -16,31 +16,105 @@ import { useForm } from "react-hook-form";
 import { taskFormSchema, TaskFormValues } from "@/lib/validations/task";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
+import { Task } from "@/types";
+import { tasksApi, type TaskPayload } from "@/lib/api";
 
 const selectClass =
   "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs";
 
 export default function TaskForm({
+  projectId,
+  task,
   children,
+  open,
+  onOpenChange,
+  onSuccess,
 }: {
-  children: React.ReactElement;
+  projectId: string;
+  task?: Task;
+  children?: React.ReactElement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onSuccess?: () => void;
 }) {
+  const [error, setError] = useState<string | null>(null);
+
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const actualOpen = isControlled ? open : internalOpen;
+  const setActualOpen = (value: boolean) => {
+    if (isControlled) onOpenChange?.(value);
+    else setInternalOpen(value);
+  };
+
+  const defaults = (t?: Task) => ({
+    title: t?.title ?? "",
+    description: t?.description ?? "",
+    status: t?.status ?? "TODO",
+    priority: t?.priority ?? "MEDIUM",
+    due_date: t?.due_date ? t.due_date.slice(0, 10) : "",
+  });
+
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
-  } = useForm<TaskFormValues>({ resolver: zodResolver(taskFormSchema) });
+  } = useForm<TaskFormValues>({
+    resolver: zodResolver(taskFormSchema),
+    defaultValues: defaults(task),
+  });
+
+  async function onSubmit(data: TaskFormValues) {
+    setError(null);
+    try {
+      const payload: TaskPayload = {
+        title: data.title,
+        description: data.description || undefined,
+        status: data.status,
+        priority: data.priority,
+        ...(data.due_date
+          ? { due_date: new Date(data.due_date).toISOString() }
+          : {}),
+      };
+
+      if (task) {
+        await tasksApi.update(projectId, task.id, payload);
+      } else {
+        await tasksApi.create(projectId, payload);
+      }
+
+      reset();
+      setActualOpen(false);
+      onSuccess?.();
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? "Something went wrong");
+    }
+  }
+
   return (
-    <Dialog>
+    <Dialog
+      open={actualOpen}
+      onOpenChange={(o) => {
+        setActualOpen(o);
+        if (o) {
+          reset(defaults(task));
+        }
+      }}
+    >
       {children && <DialogTrigger render={children} />}
 
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Create a new Task</DialogTitle>
-          <DialogDescription>Add a task to this project </DialogDescription>
+          <DialogTitle>{task ? "Edit task" : "Create a new task"}</DialogTitle>
+          <DialogDescription>
+            {task
+              ? "Update the details of this task."
+              : "Add a task to this project."}
+          </DialogDescription>
         </DialogHeader>
 
-        <form>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="task-title">Title</FieldLabel>
@@ -104,14 +178,22 @@ export default function TaskForm({
               </Field>
             </div>
           </FieldGroup>
+          {error && <p className="text-sm text-red-500">{error}</p>}
+
           <DialogFooter className="mt-5">
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
             <Button
+              type="submit"
               disabled={isSubmitting}
               className="bg-green-600 hover:bg-green-700"
-              type="submit"
             >
-              {isSubmitting ? "Creating..." : "Create Task"}
+              {isSubmitting
+                ? task
+                  ? "Saving..."
+                  : "Creating..."
+                : task
+                  ? "Save Changes"
+                  : "Create Task"}
             </Button>
           </DialogFooter>
         </form>
