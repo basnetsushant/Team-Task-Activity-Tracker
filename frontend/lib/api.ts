@@ -51,7 +51,7 @@ export const projectsApi = {
     api.post<ApiResponse<Project>>("/projects", body),
 
   update: (id: string, body: { name?: string; description?: string }) =>
-    api.put<ApiResponse<Project>>(`/projects/${id}`, body),
+    api.patch<ApiResponse<Project>>(`/projects/${id}`, body),
 
   delete: (id: string) => api.delete<ApiResponse<null>>(`/projects/${id}`),
 
@@ -87,7 +87,10 @@ export const tasksApi = {
     api.post<ApiResponse<Task>>(`/projects/${projectId}/tasks`, body),
 
   update: (projectId: string, taskId: string, body: Partial<TaskPayload>) =>
-    api.put<ApiResponse<Task>>(`/projects/${projectId}/tasks/${taskId}`, body),
+    api.patch<ApiResponse<Task>>(
+      `/projects/${projectId}/tasks/${taskId}`,
+      body,
+    ),
 
   delete: (projectId: string, taskId: string) =>
     api.delete<ApiResponse<null>>(`/projects/${projectId}/tasks/${taskId}`),

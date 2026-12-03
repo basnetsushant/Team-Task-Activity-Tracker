@@ -17,6 +17,8 @@ export default function DashboardPage() {
   const [totalTasks, setTotalTasks] = useState(0);
   const [pending, setPending] = useState(0);
   const [completed, setCompleted] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refresh = () => setRefreshKey((k) => k + 1);
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -42,7 +44,7 @@ export default function DashboardPage() {
     };
 
     fetchProjects();
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div>
@@ -55,7 +57,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-3">
           {/* <Input placeholder="search projects..." /> */}
-          <ProjectForm>
+          <ProjectForm onSuccess={refresh}>
             <Button className="bg-green-600 hover:bg-green-700">
               <Plus /> New Project
             </Button>

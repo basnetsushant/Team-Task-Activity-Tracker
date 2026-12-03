@@ -67,6 +67,7 @@ export default function TaskList({ projectId }: { projectId: string }) {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [deleting, setDeleting] = useState<Task | null>(null);
+  const [editing, setEditing] = useState<Task | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -147,7 +148,10 @@ export default function TaskList({ projectId }: { projectId: string }) {
             {project?.description ?? "Tasks for this project."}
           </p>
         </div>
-        <TaskForm projectId={projectId}>
+        <TaskForm
+          projectId={projectId}
+          onSuccess={() => setRefreshKey((k) => k + 1)}
+        >
           <Button className="bg-green-600 hover:bg-green-700">
             <Plus /> New Task
           </Button>
@@ -284,7 +288,7 @@ export default function TaskList({ projectId }: { projectId: string }) {
                         />
 
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setEditing(task)}>
                             <PenLine /> Edit
                           </DropdownMenuItem>
 
@@ -409,6 +413,19 @@ export default function TaskList({ projectId }: { projectId: string }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {editing && (
+        <TaskForm
+          projectId={projectId}
+          task={editing}
+          open={!!editing}
+          onOpenChange={(o) => !o && setEditing(null)}
+          onSuccess={() => {
+            setEditing(null);
+            setRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

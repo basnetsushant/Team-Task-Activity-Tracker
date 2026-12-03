@@ -1,10 +1,9 @@
+"use client";
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-
 import {
   Dialog,
   DialogClose,
@@ -15,60 +14,145 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
-import { ReactElement } from "react";
+import { ReactElement, useState } from "react";
+import { projectFormSchema, ProjectFormValues } from "@/lib/validations/project";
+import { projectsApi } from "@/lib/api";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Project } from "@/types";
 
 interface ProjectFormProps {
-  children: ReactElement;
+  project?: Project;           // present = edit mode
+  children?: ReactElement;     // trigger button (create mode)
+  open?: boolean;              // controlled open (edit mode)
+  onOpenChange?: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
-export default function ProjectForm({ children }: ProjectFormProps) {
-  return (
-    <Dialog>
-      <form>
-        <DialogTrigger render={children} />
+export default function ProjectForm({
+  project,
+  children,
+  open,
+  onOpenChange,
+  onSuccess,
+}: ProjectFormProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [internalOpen, setInternalOpen] = useState(false);
 
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Create a new project</DialogTitle>
-            <DialogDescription>
-              Add a new project by providing its title and description.
-            </DialogDescription>
-          </DialogHeader>
+  const isControlled = open !== undefined;
+  const actualOpen = isControlled ? open : internalOpen;
+  const setActualOpen = (value: boolean) => {
+    if (isControlled) onOpenChange?.(value);
+    else setInternalOpen(value);
+  };
+
+  const defaults = (p?: Project) => ({
+    name: p?.name ?? "",
+    description: p?.description ?? "",
+  });
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ProjectFormValues>({
+    resolver: zodResolver(projectFormSchema),
+    defaultValues: defaults(project),
+  });
+
+  async function onSubmit(data: ProjectFormValues) {
+    setError(null);
+    try {
+      if (project) {
+        await projectsApi.update(project.id, {
+          name: data.name,
+          description: data.description || undefined,
+        });
+      } else {
+        await projectsApi.create({
+          name: data.name,
+          description: data.description || undefined,
+        });
+      }
+      reset();
+      setActualOpen(false);
+      onSuccess?.();
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? "Something went wrong");
+    }
+  }
+
+  return (
+    <Dialog
+      open={actualOpen}
+      onOpenChange={(o) => {
+        setActualOpen(o);
+        if (o) reset(defaults(project));
+      }}
+    >
+      {children && <DialogTrigger render={children} />}
+
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>
+            {project ? "Edit project" : "Create a new project"}
+          </DialogTitle>
+          <DialogDescription>
+            {project
+              ? "Update your project details."
+              : "Add a new project by providing its title and description."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
             <Field>
-              <Label htmlFor="title">Title</Label>
+              <FieldLabel htmlFor="project-name">Name</FieldLabel>
               <Input
-                id="title"
-                name="title"
-                //   defaultValue="Pedro Duarte"
-                placeholder="Enter title"
+                id="project-name"
+                placeholder="Enter project name"
+                {...register("name")}
               />
+              {errors.name && (
+                <p className="text-sm text-red-500">{errors.name.message}</p>
+              )}
             </Field>
+
             <Field>
-              <Label htmlFor="description">Description</Label>
+              <FieldLabel htmlFor="project-description">Description</FieldLabel>
               <Textarea
-                id="description"
-                name="description"
-                //   defaultValue="@peduarte"
+                id="project-description"
                 placeholder="Write a description..."
+                {...register("description")}
               />
+              {errors.description && (
+                <p className="text-sm text-red-500">
+                  {errors.description.message}
+                </p>
+              )}
             </Field>
+
+            {error && <p className="text-sm text-red-500">{error}</p>}
           </FieldGroup>
-          <DialogFooter>
+
+          <DialogFooter className="mt-5">
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
             <Button
               type="submit"
+              disabled={isSubmitting}
               className="bg-green-600 hover:bg-green-700"
             >
-              Create
+              {isSubmitting
+                ? project ? "Saving..." : "Creating..."
+                : project ? "Save Changes" : "Create Project"}
             </Button>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
